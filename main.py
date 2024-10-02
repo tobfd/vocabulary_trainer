@@ -1,13 +1,12 @@
-import tkinter
-from tkinter import messagebox
-from tkinter.constants import MULTIPLE
-from tkinter import filedialog
 import random
+import tkinter
+from tkinter import filedialog, messagebox
+from tkinter.constants import MULTIPLE
 
 import ttkbootstrap as tkk
 
-from utils import VocabularyDB
 from models import Vocabulary, VocabularyType
+from utils import VocabularyDB
 
 FONT = "Calibri 24"
 db = VocabularyDB()
@@ -23,11 +22,20 @@ vocabulary_id = 0
 def learn():
     global learn_wrong
     learn_window = tkk.Toplevel(title="Learning", topmost=True)
-    vocabularies = db.get_all_vocabularies(vocabulary_type=VocabularyType.Wrong if learn_wrong else VocabularyType.Normal)
+    vocabularies = db.get_all_vocabularies(
+        vocabulary_type=VocabularyType.Wrong if learn_wrong else VocabularyType.Normal
+    )
 
     if not vocabularies:
         learn_window.destroy()
-        messagebox.showerror("No Vocabularies", "You haven't added any vocabularies yet!" if not learn_wrong else "You don't have any wrong vocabulary!")
+        messagebox.showerror(
+            "No Vocabularies",
+            (
+                "You haven't added any vocabularies yet!"
+                if not learn_wrong
+                else "You don't have any wrong vocabulary!"
+            ),
+        )
         learn_wrong = False
         return
 
@@ -37,7 +45,9 @@ def learn():
 
     def show_stats():
         learn_window.destroy()
-        messagebox.showinfo("Stats", f"Correct Answers: {correct_count}\nWrong Answers: {wrong_count}")
+        messagebox.showinfo(
+            "Stats", f"Correct Answers: {correct_count}\nWrong Answers: {wrong_count}"
+        )
 
     def next_word():
         if vocabularies:
@@ -48,7 +58,9 @@ def learn():
             global correct_answer, vocabulary_id
             correct_answer = vocabulary.english  # Correct answer
             tkk.Label(learn_window, text="Learn", font=FONT + " bold").pack(pady=10, padx=20)
-            tkk.Label(learn_window, text=f"What is {vocabulary.german} in English?", font="Calibri 20").pack(pady=20, padx=20)
+            tkk.Label(
+                learn_window, text=f"What is {vocabulary.german} in English?", font="Calibri 20"
+            ).pack(pady=20, padx=20)
             solution_entry = tkk.Entry(learn_window, textvariable=row_solution)
             solution_entry.pack(pady=10)
             vocabulary_id = vocabulary.id
@@ -102,7 +114,9 @@ def add_vocabulary():
 
 
 def import_vocabulary():
-    file_path = filedialog.askopenfilename(defaultextension=".txt", filetypes=[("Text files", "*.txt")])
+    file_path = filedialog.askopenfilename(
+        defaultextension=".txt", filetypes=[("Text files", "*.txt")]
+    )
     if not file_path:
         return
     with open(file_path, encoding="utf-8") as file:
@@ -179,7 +193,9 @@ english = tkk.StringVar()
 german = tkk.StringVar()
 vocab_button = tkk.Button(button_frame, text="Vocabularies", command=create_vocabulary_window)
 learn_button = tkk.Button(button_frame, text="Learn", command=learn)
-wrong_vocabulary_learn_button = tkk.Button(button_frame, text="Learn wrong Vocabularies", command=set_true)
+wrong_vocabulary_learn_button = tkk.Button(
+    button_frame, text="Learn wrong Vocabularies", command=set_true
+)
 tkk.Button(button_frame, text="Exit", command=lambda: exit(0)).pack(side="bottom", pady=20)
 tkk.Button(button_frame, text="Import", command=import_vocabulary).pack(side="bottom", pady=20)
 learn_button.pack(pady=10)

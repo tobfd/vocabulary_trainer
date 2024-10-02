@@ -12,13 +12,15 @@ class Vocabulary:
     """
      Parameters
     ----------
-    englisch: str
-        The english word.
+    englisch: list[str] | str
+        The english word/s.
     german: str
         The german word.
     id: int | None = None
         The ID of the vocabulary.
+    vocabulary_type: VocabularyType = VocabularyType.Normal.
     """
+
     english: list[str] | str
     german: str
     id: int | None = None
