@@ -196,7 +196,7 @@ learn_button = tkk.Button(button_frame, text="Learn", command=learn)
 wrong_vocabulary_learn_button = tkk.Button(
     button_frame, text="Learn wrong Vocabularies", command=set_true
 )
-tkk.Button(button_frame, text="Exit", command=lambda: exit(0)).pack(side="bottom", pady=20)
+tkk.Button(button_frame, text="Exit", command=lambda: window.quit()).pack(side="bottom", pady=20)
 tkk.Button(button_frame, text="Import", command=import_vocabulary).pack(side="bottom", pady=20)
 learn_button.pack(pady=10)
 wrong_vocabulary_learn_button.pack()
