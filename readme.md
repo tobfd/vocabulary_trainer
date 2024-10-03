@@ -21,6 +21,9 @@ exam:test
 window:fenster
 ```
 The vocabulary is added
+### Save
+1. Click the "Save" Button
+2. Choose a directory where you want to save the .txt file
 
 ### Learn
 #### Learn random vocabularies from the list

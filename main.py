@@ -229,7 +229,6 @@ def create_vocabulary_window():
 
 
 # window setup
-# Hauptfenster-Setup bleibt unverändert
 window = tkk.Window(themename="darkly")
 window.title("Vocabulary Trainer")
 window.geometry("500x400")
