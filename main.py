@@ -65,6 +65,7 @@ def learn():
             solution_entry.pack(pady=10)
             vocabulary_id = vocabulary.id
             submit_button = tkk.Button(learn_window, text="Submit", command=submit)
+            learn_window.bind("<Return>", lambda _: submit())
             submit_button.pack(pady=20)
         else:
             show_stats()  # Show stats after all vocabularies are done
