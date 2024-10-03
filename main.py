@@ -83,6 +83,7 @@ def learn():
             if not learn_wrong:
                 db.update_is_wrong(vocabulary_id, True)
             messagebox.showerror("Incorrect", "Wrong answer!")
+        row_solution.set("")
         next_word()  # Proceed to the next word
 
     row_solution = tkk.StringVar(learn_window)
