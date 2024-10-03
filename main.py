@@ -1,6 +1,7 @@
 import random
 import sys
 import tkinter
+from datetime import datetime
 from tkinter import filedialog, messagebox
 from tkinter.constants import MULTIPLE
 
@@ -233,39 +234,54 @@ def create_vocabulary_window():
 # window setup
 window = tkk.Window(themename="darkly")
 window.title("Vocabulary Trainer")
-window.geometry("500x400")
+window.geometry("500x500")
 
 # title
 title_label = tkk.Label(master=window, text="Vocabulary Trainer", font=FONT + " bold")
 title_label.pack(pady=10)
 
-button_frame = tkk.Frame(window)
+learn_frame = tkk.Frame(window)
+vocabulary_frame = tkk.Frame(window)
+exit_frame = tkk.Frame(window)
+credit_frame = tkk.Frame(window)
+
+tkk.Label(
+    master=credit_frame,
+    text=f"Vocabulary Trainer © {datetime.now().year} by Tobias Schmitt",
+    font="Calibri 12",
+).pack()
+
 english = tkk.StringVar()
 german = tkk.StringVar()
 
 # main buttons
-vocab_button = tkk.Button(button_frame, text="Vocabularies", command=create_vocabulary_window)
-learn_button = tkk.Button(button_frame, text="Learn", command=learn)
+vocab_button = tkk.Button(
+    vocabulary_frame, text="Vocabularies", command=create_vocabulary_window, width=25
+)
+learn_button = tkk.Button(learn_frame, text="Learn", command=learn, width=25)
 window.bind("<Return>", lambda _: learn())
 wrong_vocabulary_learn_button = tkk.Button(
-    button_frame, text="Learn wrong Vocabularies", command=set_true
+    learn_frame, text="Learn wrong Vocabularies", command=set_true, width=25
 )
 
 # side buttons
-import_button = tkk.Button(button_frame, text="Import", command=import_vocabulary)
-save_button = tkk.Button(button_frame, text="Save", command=save_vocabulary)
-exit_button = tkk.Button(button_frame, text="Exit", command=lambda: window.quit())
+import_button = tkk.Button(vocabulary_frame, text="Import", command=import_vocabulary, width=25)
+save_button = tkk.Button(vocabulary_frame, text="Save", command=save_vocabulary, width=25)
+exit_button = tkk.Button(exit_frame, text="Exit", command=lambda: window.quit(), width=25)
 
 # pack buttons
-vocab_button.pack(pady=10, fill="x")
 learn_button.pack(pady=10, fill="x")
 wrong_vocabulary_learn_button.pack(pady=10, fill="x")
-
+vocab_button.pack(pady=10, fill="x")
 import_button.pack(pady=10, fill="x")
 save_button.pack(pady=10, fill="x")
-exit_button.pack(pady=10, fill="x")
+exit_button.pack(pady=20, fill="x")
 
-button_frame.pack(pady=20)
+# pack frames
+learn_frame.pack(pady=10)
+vocabulary_frame.pack(pady=10)
+exit_frame.pack(padx=10)
+credit_frame.pack(padx=10, pady=20)
 
 
 if len(sys.argv) > 1:
