@@ -63,6 +63,7 @@ def learn():
             ).pack(pady=20, padx=20)
             solution_entry = tkk.Entry(learn_window, textvariable=row_solution)
             solution_entry.pack(pady=10)
+            solution_entry.focus()
             vocabulary_id = vocabulary.id
             submit_button = tkk.Button(learn_window, text="Submit", command=submit)
             learn_window.bind("<Return>", lambda _: submit())
@@ -71,6 +72,7 @@ def learn():
             show_stats()  # Show stats after all vocabularies are done
 
     def submit():
+        learn_window.grab_set()
         solution = row_solution.get()
         global correct_count, wrong_count
         if solution in correct_answer:
