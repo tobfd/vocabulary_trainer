@@ -1,4 +1,5 @@
 import random
+import sys
 import tkinter
 from tkinter import filedialog, messagebox
 from tkinter.constants import MULTIPLE
@@ -17,6 +18,17 @@ correct_count = 0
 wrong_count = 0
 learn_wrong = False
 vocabulary_id = 0
+
+
+def show_welcome_window():
+    welcome_window = tkk.Toplevel(title="Welcome", topmost=True)
+    tkk.Label(welcome_window, text="Welcome to the Vocabulary Trainer!", font=FONT).pack(pady=20)
+    tkk.Label(
+        welcome_window,
+        text="Instructions are available on the GitHub repository.\nHave fun learning!",
+        font="Calibri 16",
+    ).pack(pady=20)
+    tkk.Button(welcome_window, text="Close", command=welcome_window.destroy).pack(pady=20)
 
 
 def learn():
@@ -250,6 +262,11 @@ save_button.pack(pady=10, fill="x")
 exit_button.pack(pady=10, fill="x")
 
 button_frame.pack(pady=20)
+
+
+if len(sys.argv) > 1:
+    # If an argument is passed, show the welcome window
+    show_welcome_window()
 
 
 # run
