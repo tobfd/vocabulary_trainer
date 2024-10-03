@@ -1,11 +1,15 @@
+import os
 import sqlite3
 
 from models import Vocabulary, VocabularyType
 
+LOCAL_APP_DATA = os.getenv("LOCALAPPDATA")
+os.mkdir(f"{LOCAL_APP_DATA}\\tobfd") if not os.path.exists(f"{LOCAL_APP_DATA}\\tobfd") else None
+
 
 class VocabularyDB:
     def __init__(self):
-        self.connection = sqlite3.connect("vocabulary.db")
+        self.connection = sqlite3.connect(f"{LOCAL_APP_DATA}\\tobfd\\vocabulary.db")
         self.cursor = self.connection.cursor()
         self.cursor.execute(
             "CREATE TABLE IF NOT EXISTS vocabularies (id INTEGER PRIMARY KEY, englisch TEXT, german TEXT, is_wrong INTEGER DEFAULT 0)"
