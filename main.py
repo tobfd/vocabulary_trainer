@@ -116,8 +116,8 @@ def remove_vocabulary():
     for index in reversed(listbox.curselection()):
         vocabulary = str(listbox.get(index))
         listbox.delete(index)
-        english, german = vocabulary.split(" - ")
-        vocabulary = get_vocabulary(Vocabulary(english, german))
+        english_vocabulary, german_vocabulary = vocabulary.split(" - ")
+        vocabulary = get_vocabulary(Vocabulary(english_vocabulary, german_vocabulary))
         db.delete_vocabulary(vocabulary)
     listbox.config(height=listbox.size())
 
@@ -170,10 +170,10 @@ def import_vocabulary():
         text = file.read()
         for line in text.split("\n"):
             try:
-                englisch, german = line.split(":")
+                english_vocabulary, german_vocabulary = line.split(":")
             except ValueError:
                 continue
-            db.add_vocabulary(Vocabulary(englisch, german.strip()))
+            db.add_vocabulary(Vocabulary(english_vocabulary, german_vocabulary.strip()))
 
 
 def create_vocabulary_window():
@@ -216,14 +216,14 @@ def create_vocabulary_window():
     german_entry.pack(pady=5, padx=20, fill="x")
 
     # Buttons
-    button_frame = tkk.Frame(input_frame)
-    add_button = tkk.Button(button_frame, text="Add", command=add_vocabulary)
-    remove_button = tkk.Button(button_frame, text="Remove", command=remove_vocabulary)
+    frame = tkk.Frame(input_frame)
+    add_button = tkk.Button(frame, text="Add", command=add_vocabulary)
+    remove_button = tkk.Button(frame, text="Remove", command=remove_vocabulary)
 
     add_button.pack(side="left", padx=10)
     remove_button.pack(side="right", padx=10)
 
-    button_frame.pack(pady=20)
+    frame.pack(pady=20)
 
     input_frame.pack(pady=20, padx=20)
 
