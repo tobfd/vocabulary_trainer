@@ -245,6 +245,7 @@ german = tkk.StringVar()
 # main buttons
 vocab_button = tkk.Button(button_frame, text="Vocabularies", command=create_vocabulary_window)
 learn_button = tkk.Button(button_frame, text="Learn", command=learn)
+window.bind("<Return>", lambda _: learn())
 wrong_vocabulary_learn_button = tkk.Button(
     button_frame, text="Learn wrong Vocabularies", command=set_true
 )
