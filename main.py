@@ -146,6 +146,8 @@ def add_vocabulary():
 
 
 def save_vocabulary():
+    if not db.get_all_vocabularies():
+        return messagebox.showerror("Error", "There are no vocabularies to save!")
     file_path = filedialog.asksaveasfilename(
         defaultextension=".txt", filetypes=[("Text files", "*.txt")]
     )
