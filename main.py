@@ -87,7 +87,7 @@ def learn():
         learn_window.grab_set()
         solution = row_solution.get()
         global correct_count, wrong_count
-        if solution in correct_answer:
+        if solution.lower() in [answer.lower() for answer in correct_answer]:
             correct_count += 1
             if learn_wrong:
                 db.update_is_wrong(vocabulary_id, False)
