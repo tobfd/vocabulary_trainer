@@ -138,7 +138,9 @@ def add_vocabulary():
     if vocabulary.exists(vocabularies):
         return messagebox.showerror("Error", "This vocabulary already exists!")
     db.add_vocabulary(vocabulary)
-    listbox.insert(1, f"{english_word} - {german_word}")
+    listbox.insert(
+        1, f"{", ".join([v.strip() for v in english_word.split(",")])} - {german_word.strip()}"
+    )
     listbox.config(height=listbox.size())
     listbox.config(width=max(v.get_english_max_length() for v in db.get_all_vocabularies()))
     english.set("")
