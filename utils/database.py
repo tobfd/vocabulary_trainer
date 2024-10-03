@@ -19,7 +19,7 @@ class VocabularyDB:
     def add_vocabulary(self, vocabulary: Vocabulary) -> None:
         self.cursor.execute(
             "INSERT OR IGNORE INTO vocabularies(englisch, german) VALUES (?, ?)",
-            (vocabulary.english, vocabulary.german),
+            (vocabulary.english.strip(), vocabulary.german.strip()),
         )
         self.connection.commit()
 
