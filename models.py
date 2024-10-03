@@ -31,3 +31,9 @@ class Vocabulary:
 
     def get_english_max_length(self) -> int:
         return len(f"{", ".join(self.english)} - {self.german}")
+
+    def exists(self, vocabularies: list["Vocabulary"]) -> bool:
+        for vocabulary in vocabularies:
+            if self.english in vocabulary.english and vocabulary.german == self.german:
+                return True
+        return False

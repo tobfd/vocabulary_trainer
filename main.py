@@ -92,11 +92,21 @@ def learn():
     next_word()  # Start with the first word
 
 
+def get_vocabulary(vocabulary: Vocabulary):
+    vocabularies = db.get_all_vocabularies()
+    en = vocabulary.english.split(", ")
+    for v in vocabularies:
+        if v.english == en and v.german == vocabulary.german:
+            return v
+
+
 def remove_vocabulary():
     for index in reversed(listbox.curselection()):
         vocabulary = str(listbox.get(index))
         listbox.delete(index)
-        db.delete_vocabulary(vocabulary.split("-"))
+        english, german = vocabulary.split(" - ")
+        vocabulary = get_vocabulary(Vocabulary(english, german))
+        db.delete_vocabulary(vocabulary)
     listbox.config(height=listbox.size())
 
 
@@ -111,10 +121,29 @@ def add_vocabulary():
     german_word = german.get()
     if not english_word or not german_word:
         return messagebox.showerror("Error", "Please fill out all fields!")
-    db.add_vocabulary(Vocabulary(english_word, german_word))
+    vocabularies = db.get_all_vocabularies()
+    vocabulary = Vocabulary(english_word, german_word)
+    if vocabulary.exists(vocabularies):
+        return messagebox.showerror("Error", "This vocabulary already exists!")
+    db.add_vocabulary(vocabulary)
     listbox.insert(1, f"{english_word} - {german_word}")
     listbox.config(height=listbox.size())
     listbox.config(width=max(v.get_english_max_length() for v in db.get_all_vocabularies()))
+    english.set("")
+    german.set("")
+
+
+def save_vocabulary():
+    file_path = filedialog.asksaveasfilename(
+        defaultextension=".txt", filetypes=[("Text files", "*.txt")]
+    )
+    if not file_path:
+        return
+    with open(file_path, "w", encoding="utf-8") as file:
+        for index, vocabulary in enumerate(db.get_all_vocabularies()):
+            file.write(
+                f"{"\n" if index != 0 else ""}{", ".join(vocabulary.english)}:{vocabulary.german}"
+            )
 
 
 def import_vocabulary():
@@ -126,7 +155,10 @@ def import_vocabulary():
     with open(file_path, encoding="utf-8") as file:
         text = file.read()
         for line in text.split("\n"):
-            englisch, german = line.split(":")
+            try:
+                englisch, german = line.split(":")
+            except ValueError:
+                continue
             db.add_vocabulary(Vocabulary(englisch, german.strip()))
 
 
@@ -183,6 +215,7 @@ def create_vocabulary_window():
 
 
 # window setup
+# Hauptfenster-Setup bleibt unverändert
 window = tkk.Window(themename="darkly")
 window.title("Vocabulary Trainer")
 window.geometry("500x400")
@@ -191,22 +224,33 @@ window.geometry("500x400")
 title_label = tkk.Label(master=window, text="Vocabulary Trainer", font=FONT + " bold")
 title_label.pack(pady=10)
 
-# buttons
-button_frame = tkinter.Frame(window)
+button_frame = tkk.Frame(window)
 english = tkk.StringVar()
 german = tkk.StringVar()
+
+# main buttons
 vocab_button = tkk.Button(button_frame, text="Vocabularies", command=create_vocabulary_window)
 learn_button = tkk.Button(button_frame, text="Learn", command=learn)
 wrong_vocabulary_learn_button = tkk.Button(
     button_frame, text="Learn wrong Vocabularies", command=set_true
 )
-tkk.Button(button_frame, text="Exit", command=lambda: window.quit()).pack(side="bottom", pady=20)
-tkk.Button(button_frame, text="Import", command=import_vocabulary).pack(side="bottom", pady=20)
-learn_button.pack(pady=10)
-wrong_vocabulary_learn_button.pack()
-vocab_button.pack(side="bottom", pady=20)
+
+# side buttons
+import_button = tkk.Button(button_frame, text="Import", command=import_vocabulary)
+save_button = tkk.Button(button_frame, text="Save", command=save_vocabulary)
+exit_button = tkk.Button(button_frame, text="Exit", command=lambda: window.quit())
+
+# pack buttons
+vocab_button.pack(pady=10, fill="x")
+learn_button.pack(pady=10, fill="x")
+wrong_vocabulary_learn_button.pack(pady=10, fill="x")
+
+import_button.pack(pady=10, fill="x")
+save_button.pack(pady=10, fill="x")
+exit_button.pack(pady=10, fill="x")
 
 button_frame.pack(pady=20)
+
 
 # run
 window.mainloop()

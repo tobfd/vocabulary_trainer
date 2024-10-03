@@ -58,13 +58,10 @@ class VocabularyDB:
             ]
         )
 
-    def delete_vocabulary(self, vocabulary: list[str]):
-        print(vocabulary[0].strip())
-        self.cursor.execute(
-            "DELETE FROM vocabularies WHERE englisch = ? AND german = ?",
-            (vocabulary[0].strip(), vocabulary[1].strip()),
-        )
+    def delete_vocabulary(self, vocabulary: Vocabulary) -> Vocabulary:
+        self.cursor.execute("DELETE FROM vocabularies WHERE id = ?", (vocabulary.id,))
         self.connection.commit()
+        return vocabulary
 
     def close(self):
         self.connection.close()
