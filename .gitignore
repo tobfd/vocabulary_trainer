@@ -2,3 +2,4 @@ output
 .venv
 .idea
 installer
+__pycache__
