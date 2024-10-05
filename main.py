@@ -176,7 +176,9 @@ def import_vocabulary():
                 english_vocabulary, german_vocabulary = line.split(":")
             except ValueError:
                 continue
-            db.add_vocabulary(Vocabulary(english_vocabulary, german_vocabulary.strip()))
+            vocabulary = Vocabulary(english_vocabulary, german_vocabulary.strip())
+            if not vocabulary.exists(db.get_all_vocabularies()):
+                db.add_vocabulary(vocabulary)
 
 
 def create_vocabulary_window():
