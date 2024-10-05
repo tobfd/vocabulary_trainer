@@ -256,7 +256,7 @@ def create_vocabulary_window():
 
 
 # window setup
-main_window = tkk.Window(themename="darkly", title="Vocabulary Trainer")
+main_window = tkk.Window(themename="darkly", title="Vocabulary Trainer", iconphoto="img/logo.png")
 center_window(main_window, window_width=500, window_height=500)
 main_window.resizable(False, False)
 
