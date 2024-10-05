@@ -12,7 +12,7 @@ from utils import VocabularyDB
 
 FONT = "Calibri 24"
 db = VocabularyDB()
-listbox: tkinter.Listbox | None = None
+vocabulary_listbox: tkinter.Listbox | None = None
 row_solution: tkk.StringVar | None = None
 correct_answer = [""]
 correct_count = 0
@@ -132,13 +132,13 @@ def get_vocabulary(vocabulary: Vocabulary):
 
 
 def remove_vocabulary():
-    for index in reversed(listbox.curselection()):
-        vocabulary = str(listbox.get(index))
-        listbox.delete(index)
+    for index in reversed(vocabulary_listbox.curselection()):
+        vocabulary = str(vocabulary_listbox.get(index))
+        vocabulary_listbox.delete(index)
         english_vocabulary, german_vocabulary = vocabulary.split(" - ")
         vocabulary = get_vocabulary(Vocabulary(english_vocabulary, german_vocabulary))
         db.delete_vocabulary(vocabulary)
-    listbox.config(height=listbox.size())
+    vocabulary_listbox.config(height=get_height(vocabulary_listbox))
 
 
 def set_true():
@@ -157,11 +157,13 @@ def add_vocabulary():
     if vocabulary.exists(vocabularies):
         return messagebox.showerror("Error", "This vocabulary already exists!")
     db.add_vocabulary(vocabulary)
-    listbox.insert(
+    vocabulary_listbox.insert(
         1, f"{", ".join([v.strip() for v in english_word.split(",")])} - {german_word.strip()}"
     )
-    listbox.config(height=listbox.size())
-    listbox.config(width=max(v.get_english_max_length() for v in db.get_all_vocabularies()))
+    vocabulary_listbox.config(
+        height=get_height(vocabulary_listbox),
+        width=max(v.get_english_max_length() for v in db.get_all_vocabularies()),
+    )
     english.set("")
     german.set("")
 
@@ -208,20 +210,21 @@ def create_vocabulary_window():
 
     # Vocabulary List
     vocab_list = tkinter.Listbox(input_frame, font="Calibri 18", selectmode=MULTIPLE)
-    global listbox
+    global vocabulary_listbox
     vocabularies = db.get_all_vocabularies()
     try:
         max_width = max(v.get_english_max_length() for v in vocabularies)
     except ValueError:
         max_width = 18
-    listbox = vocab_list
+    vocabulary_listbox = vocab_list
     for vocabulary in vocabularies:
 
-        listbox.insert(vocabulary.id, f"{", ".join(vocabulary.english)} - {vocabulary.german}")
+        vocabulary_listbox.insert(
+            vocabulary.id, f"{", ".join(vocabulary.english)} - {vocabulary.german}"
+        )
 
-    listbox.pack(pady=20, padx=20)
-    listbox.config(height=listbox.size())
-    listbox.config(width=max_width)
+    vocabulary_listbox.pack(pady=20, padx=20)
+    vocabulary_listbox.config(height=get_height(vocabulary_listbox), width=max_width)
 
     # Label for the English Entry
     english_label = tkk.Label(input_frame, text="English:", font="Calibri 16")
