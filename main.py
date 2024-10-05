@@ -21,8 +21,25 @@ learn_wrong = False
 vocabulary_id = 0
 
 
+def get_height(listbox: tkinter.Listbox = vocabulary_listbox):
+    return listbox.size() if listbox.size() <= 10 else 10
+
+
+def center_window(
+    window: tkk.Toplevel | tkk.Window, window_width: int = 400, window_height: int = 300
+):
+    screen_width = window.winfo_screenwidth()
+    screen_height = window.winfo_screenheight()
+
+    position_x = int((screen_width / 2) - (window_width / 2))
+    position_y = int((screen_height / 2) - (window_height / 2))
+
+    window.geometry(f"{window_width}x{window_height}+{position_x}+{position_y}")
+
+
 def show_welcome_window():
     welcome_window = tkk.Toplevel(title="Welcome", topmost=True)
+    center_window(welcome_window, window_width=500, window_height=250)
     tkk.Label(welcome_window, text="Welcome to the Vocabulary Trainer!", font=FONT).pack(pady=20)
     tkk.Label(
         welcome_window,
@@ -35,6 +52,7 @@ def show_welcome_window():
 def learn():
     global learn_wrong
     learn_window = tkk.Toplevel(title="Learning", topmost=True)
+    center_window(learn_window)
     vocabularies = db.get_all_vocabularies(
         vocabulary_type=VocabularyType.Wrong if learn_wrong else VocabularyType.Normal
     )
@@ -183,6 +201,7 @@ def import_vocabulary():
 
 def create_vocabulary_window():
     vocabulary_window = tkk.Toplevel(title="Vocabularies")
+    center_window(vocabulary_window, window_height=500, window_width=300)
     input_frame = tkk.Frame(vocabulary_window)
     title = tkk.Label(master=vocabulary_window, text="Vocabularies", font=FONT + " bold")
     title.pack(pady=10, padx=20)
@@ -234,18 +253,18 @@ def create_vocabulary_window():
 
 
 # window setup
-window = tkk.Window(themename="darkly")
-window.title("Vocabulary Trainer")
-window.geometry("500x500")
+main_window = tkk.Window(themename="darkly", title="Vocabulary Trainer")
+center_window(main_window, window_width=500, window_height=500)
+main_window.resizable(False, False)
 
 # title
-title_label = tkk.Label(master=window, text="Vocabulary Trainer", font=FONT + " bold")
+title_label = tkk.Label(master=main_window, text="Vocabulary Trainer", font=FONT + " bold")
 title_label.pack(pady=10)
 
-learn_frame = tkk.Frame(window)
-vocabulary_frame = tkk.Frame(window)
-exit_frame = tkk.Frame(window)
-credit_frame = tkk.Frame(window)
+learn_frame = tkk.Frame(main_window)
+vocabulary_frame = tkk.Frame(main_window)
+exit_frame = tkk.Frame(main_window)
+credit_frame = tkk.Frame(main_window)
 
 tkk.Label(
     master=credit_frame,
@@ -261,7 +280,7 @@ vocab_button = tkk.Button(
     vocabulary_frame, text="Vocabularies", command=create_vocabulary_window, width=25
 )
 learn_button = tkk.Button(learn_frame, text="Learn", command=learn, width=25)
-window.bind("<Return>", lambda _: learn())
+main_window.bind("<Return>", lambda _: learn())
 wrong_vocabulary_learn_button = tkk.Button(
     learn_frame, text="Learn wrong Vocabularies", command=set_true, width=25
 )
@@ -269,7 +288,7 @@ wrong_vocabulary_learn_button = tkk.Button(
 # side buttons
 import_button = tkk.Button(vocabulary_frame, text="Import", command=import_vocabulary, width=25)
 save_button = tkk.Button(vocabulary_frame, text="Save", command=save_vocabulary, width=25)
-exit_button = tkk.Button(exit_frame, text="Exit", command=lambda: window.quit(), width=25)
+exit_button = tkk.Button(exit_frame, text="Exit", command=lambda: main_window.quit(), width=25)
 
 # pack buttons
 learn_button.pack(pady=10, fill="x")
@@ -292,4 +311,4 @@ if len(sys.argv) > 1:
 
 
 # run
-window.mainloop()
+main_window.mainloop()
