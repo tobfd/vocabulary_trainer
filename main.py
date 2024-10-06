@@ -347,8 +347,8 @@ def create_vocabulary_window():
 
     # Buttons
     frame = tkk.Frame(input_frame)
-    add_button = tkk.Button(frame, text="Add", command=add_vocabulary)
-    remove_button = tkk.Button(frame, text="Remove", command=remove_vocabulary)
+    add_button = tkk.Button(frame, text="Add", command=add_vocabulary, bootstyle="success")
+    remove_button = tkk.Button(frame, text="Remove", command=remove_vocabulary, bootstyle="danger")
 
     add_button.pack(side="left", padx=10)
     remove_button.pack(side="right", padx=10)
