@@ -6,12 +6,39 @@ from tkinter import filedialog, messagebox
 from tkinter.constants import MULTIPLE
 
 import ttkbootstrap as tkk
+from print_color import print
+from ttkbootstrap.themes import standard
 
 from models import Vocabulary, VocabularyType
-from utils import VocabularyDB
+from utils import StatisticsDB, VocabularyDB, load_config
+
+config = load_config()
+app = config["app"]
+learning = config["learning"]
+DEBUG_MODE = app["debug_mode"]
+
+
+def debug(*args):
+    if DEBUG_MODE:
+        print(*args, color="white", tag_color="magenta", tag="DEBUG")
+
+
+debug("Config:", *config.items())
+
+THEME = app["theme"] if app["theme"] in standard.STANDARD_THEMES.keys() else "darkly"
+MAX_VOCAB_LIST_DISPLAY = app["max_vocab_list_display"]
+SHOW_STATS = learning["show_stats"]
+SHOW_SOLUTION_AFTER_WRONG = learning["show_solution_after_wrong"]
+SHOW_CORRECT_MESSAGEBOX = learning["show_correct_messagebox"]
+RANDOMIZE_ORDER = learning["randomize_order"]
+MAX_WRONG_ATTEMPTS = learning["max_wrong_attempts"] if learning["max_wrong_attempts"] >= 1 else 1
+MAX_LEARNING_SESSION_LENGTH = learning["learning_session_length"]
+CASE_SENSITIVE = learning["case_sensitive"]
+
 
 FONT = "Calibri 24"
 db = VocabularyDB()
+stats_db = StatisticsDB()
 vocabulary_listbox: tkinter.Listbox | None = None
 row_solution: tkk.StringVar | None = None
 correct_answer = [""]
@@ -19,10 +46,12 @@ correct_count = 0
 wrong_count = 0
 learn_wrong = False
 vocabulary_id = 0
+wrong_attempts = 1
+learning_session_length = 0
 
 
 def get_height(listbox: tkinter.Listbox = vocabulary_listbox):
-    return listbox.size() if listbox.size() <= 10 else 10
+    return listbox.size() if listbox.size() <= MAX_VOCAB_LIST_DISPLAY else MAX_VOCAB_LIST_DISPLAY
 
 
 def center_window(
@@ -38,7 +67,10 @@ def center_window(
 
 
 def show_welcome_window():
+    debug("Showing welcome window")
     welcome_window = tkk.Toplevel(title="Welcome", topmost=True)
+    welcome_window.grab_set()
+    welcome_window.focus_set()
     center_window(welcome_window, window_width=500, window_height=250)
     tkk.Label(welcome_window, text="Welcome to the Vocabulary Trainer!", font=FONT).pack(pady=20)
     tkk.Label(
@@ -52,6 +84,9 @@ def show_welcome_window():
 def learn():
     global learn_wrong
     learn_window = tkk.Toplevel(title="Learning", topmost=True)
+    learn_window.grab_set()
+    learn_window.focus_set()
+    debug(f"Start {'wrong' if learn_wrong else 'normal'} learning session")
     center_window(learn_window)
     vocabularies = db.get_all_vocabularies(
         vocabulary_type=VocabularyType.Wrong if learn_wrong else VocabularyType.Normal
@@ -76,15 +111,18 @@ def learn():
 
     def show_stats():
         learn_window.destroy()
-        messagebox.showinfo(
-            "Stats", f"Correct Answers: {correct_count}\nWrong Answers: {wrong_count}"
-        )
+        if SHOW_STATS:
+            messagebox.showinfo(
+                "Stats", f"Correct Answers: {correct_count}\nWrong Answers: {wrong_count}"
+            )
 
     def next_word():
         if vocabularies:
             for widget in learn_window.winfo_children():
                 widget.destroy()
-            vocabulary = random.choice(vocabularies)  # Get a random vocabulary
+            vocabulary = (
+                random.choice(vocabularies) if RANDOMIZE_ORDER else vocabularies[0]
+            )  # Get a random vocabulary
             vocabularies.remove(vocabulary)  # Remove the vocabulary from the list
             global correct_answer, vocabulary_id
             correct_answer = vocabulary.english  # Correct answer
@@ -100,24 +138,49 @@ def learn():
             learn_window.bind("<Return>", lambda _: submit())
             submit_button.pack(pady=20)
         else:
-            show_stats()  # Show stats after all vocabularies are done
+            return show_stats()  # Show stats after all vocabularies are done
 
     def submit():
         learn_window.grab_set()
         solution = row_solution.get()
-        global correct_count, wrong_count
-        if solution.lower() in [answer.lower() for answer in correct_answer]:
+        debug(f"Input: {solution}, Correct: {correct_answer}")
+        global correct_count, wrong_count, wrong_attempts, learning_session_length
+        if (solution if CASE_SENSITIVE else solution.lower()) in [
+            (answer if CASE_SENSITIVE else answer.lower()) for answer in correct_answer
+        ]:
             correct_count += 1
             if learn_wrong:
+                stats_db.update_stats("learned_wrong_vocabularies")
                 db.update_is_wrong(vocabulary_id, False)
-            messagebox.showinfo("Correct", "Correct answer!")
+            else:
+                stats_db.update_stats("correct_answers")
+            if SHOW_CORRECT_MESSAGEBOX:
+                messagebox.showinfo("Correct", "Correct answer!", parent=learn_window)
+            row_solution.set("")
+            wrong_attempts = 0
+            learning_session_length += 1
+            next_word()
         else:
-            wrong_count += 1
-            if not learn_wrong:
-                db.update_is_wrong(vocabulary_id, True)
-            messagebox.showerror("Incorrect", "Wrong answer!")
-        row_solution.set("")
-        next_word()  # Proceed to the next word
+            if wrong_attempts >= MAX_WRONG_ATTEMPTS:
+                wrong_count += 1
+                if not learn_wrong:
+                    db.update_is_wrong(vocabulary_id, True)
+                    stats_db.update_stats("wrong_answers")
+                messagebox.showerror(
+                    "Incorrect",
+                    f"Wrong answer!{f", Correct answer: {", ".join(correct_answer)}" if SHOW_SOLUTION_AFTER_WRONG else ""}",
+                    parent=learn_window,
+                )
+                row_solution.set("")
+                wrong_attempts = 1
+                learning_session_length += 1
+                next_word()
+            else:
+                wrong_attempts += 1
+        if MAX_LEARNING_SESSION_LENGTH != 0:
+            if learning_session_length == MAX_LEARNING_SESSION_LENGTH:
+                learning_session_length = 0
+                return show_stats()
 
     row_solution = tkk.StringVar(learn_window)
     next_word()  # Start with the first word
@@ -137,6 +200,7 @@ def remove_vocabulary():
         vocabulary_listbox.delete(index)
         english_vocabulary, german_vocabulary = vocabulary.split(" - ")
         vocabulary = get_vocabulary(Vocabulary(english_vocabulary, german_vocabulary))
+        debug(f"Successfully removed: {vocabulary}")
         db.delete_vocabulary(vocabulary)
     vocabulary_listbox.config(height=get_height(vocabulary_listbox))
 
@@ -151,12 +215,17 @@ def add_vocabulary():
     english_word = english.get()
     german_word = german.get()
     if not english_word or not german_word:
-        return messagebox.showerror("Error", "Please fill out all fields!")
+        return messagebox.showerror(
+            "Error", "Please fill out all fields!", parent=vocabulary_listbox
+        )
     vocabularies = db.get_all_vocabularies()
     vocabulary = Vocabulary(english_word, german_word)
     if vocabulary.exists(vocabularies):
-        return messagebox.showerror("Error", "This vocabulary already exists!")
+        return messagebox.showerror(
+            "Error", "This vocabulary already exists!", parent=vocabulary_listbox
+        )
     db.add_vocabulary(vocabulary)
+    stats_db.update_stats("manually_added_vocabularies")
     vocabulary_listbox.insert(
         1, f"{", ".join([v.strip() for v in english_word.split(",")])} - {german_word.strip()}"
     )
@@ -194,15 +263,49 @@ def import_vocabulary():
         for line in text.split("\n"):
             try:
                 english_vocabulary, german_vocabulary = line.split(":")
-            except ValueError:
+            except ValueError as e:
+                debug(f"Error {e} while splitting line: {line}")
                 continue
             vocabulary = Vocabulary(english_vocabulary, german_vocabulary.strip())
-            if not vocabulary.exists(db.get_all_vocabularies()):
+            exists = vocabulary.exists(db.get_all_vocabularies())
+            if not exists:
                 db.add_vocabulary(vocabulary)
+                stats_db.update_stats("imported_vocabularies")
+            else:
+                debug(f"Vocabulary already exists: {vocabulary}")
+
+
+def show_stats_window():
+    stats_window = tkk.Toplevel(title="Stats")
+    center_window(stats_window, window_width=500)
+    stats_window.grab_set()
+    stats_window.focus_set()
+    title = tkk.Label(master=stats_window, text="Stats", font=FONT + " bold")
+    title.pack(pady=10, padx=20)
+    stats = stats_db.get_statistics()
+    stat_frame = tkk.Frame(stats_window)
+    tkk.Label(stat_frame, text=f"Correct Answers: {stats[0]}", font="Calibri 16").pack(
+        pady=5, fill="x"
+    )
+    tkk.Label(stat_frame, text=f"Wrong Answers: {stats[1]}", font="Calibri 16").pack(
+        pady=5, fill="x"
+    )
+    tkk.Label(stat_frame, text=f"Learned Wrong Vocabularies: {stats[2]}", font="Calibri 16").pack(
+        pady=5, fill="x"
+    )
+    tkk.Label(stat_frame, text=f"Imported Vocabularies: {stats[3]}", font="Calibri 16").pack(
+        pady=5, fill="x"
+    )
+    tkk.Label(stat_frame, text=f"Manually added Vocabularies: {stats[4]}", font="Calibri 16").pack(
+        pady=5, fill="x"
+    )
+    stat_frame.pack(pady=10, padx=20)
 
 
 def create_vocabulary_window():
-    vocabulary_window = tkk.Toplevel(title="Vocabularies")
+    vocabulary_window = tkk.Toplevel(title="Vocabularies", topmost=True)
+    vocabulary_window.grab_set()
+    vocabulary_window.focus_set()
     center_window(vocabulary_window, window_height=500, window_width=300)
     input_frame = tkk.Frame(vocabulary_window)
     title = tkk.Label(master=vocabulary_window, text="Vocabularies", font=FONT + " bold")
@@ -256,7 +359,7 @@ def create_vocabulary_window():
 
 
 # window setup
-main_window = tkk.Window(themename="darkly", title="Vocabulary Trainer", iconphoto="img/logo.png")
+main_window = tkk.Window(themename=THEME, title="Vocabulary Trainer", iconphoto="img/logo.png")
 center_window(main_window, window_width=500, window_height=500)
 main_window.resizable(False, False)
 
@@ -291,6 +394,7 @@ wrong_vocabulary_learn_button = tkk.Button(
 # side buttons
 import_button = tkk.Button(vocabulary_frame, text="Import", command=import_vocabulary, width=25)
 save_button = tkk.Button(vocabulary_frame, text="Save", command=save_vocabulary, width=25)
+stats_button = tkk.Button(vocabulary_frame, text="Stats", command=show_stats_window, width=25)
 exit_button = tkk.Button(exit_frame, text="Exit", command=lambda: main_window.quit(), width=25)
 
 # pack buttons
@@ -299,6 +403,7 @@ wrong_vocabulary_learn_button.pack(pady=10, fill="x")
 vocab_button.pack(pady=10, fill="x")
 import_button.pack(pady=10, fill="x")
 save_button.pack(pady=10, fill="x")
+stats_button.pack(pady=10, fill="x")
 exit_button.pack(pady=20, fill="x")
 
 # pack frames
@@ -314,4 +419,5 @@ if len(sys.argv) > 1:
 
 
 # run
+debug("Running main window")
 main_window.mainloop()

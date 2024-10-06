@@ -1,1 +1,2 @@
-from .database import VocabularyDB
+from .config import load_config
+from .database import StatisticsDB, VocabularyDB

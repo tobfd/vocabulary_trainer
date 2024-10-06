@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from enum import Enum
+from typing import Literal
 
 
 class VocabularyType(Enum):
@@ -9,17 +10,6 @@ class VocabularyType(Enum):
 
 @dataclass
 class Vocabulary:
-    """
-     Parameters
-    ----------
-    englisch: list[str] | str
-        The english word/s.
-    german: str
-        The german word.
-    id: int | None = None
-        The ID of the vocabulary.
-    vocabulary_type: VocabularyType = VocabularyType.Normal.
-    """
 
     english: list[str] | str
     german: str
@@ -32,8 +22,19 @@ class Vocabulary:
     def get_english_max_length(self) -> int:
         return len(f"{", ".join(self.english)} - {self.german}")
 
-    def exists(self, vocabularies: list["Vocabulary"]) -> bool:
+    def exists(self, vocabularies: list) -> bool:
         for vocabulary in vocabularies:
-            if self.english in vocabulary.english and vocabulary.german == self.german:
+            if {w.strip() for w in self.english.split(",")} == set(
+                vocabulary.english
+            ) and vocabulary.german == self.german:
                 return True
         return False
+
+
+Stats = Literal[
+    "correct_answers",
+    "wrong_answers",
+    "learned_wrong_vocabularies",
+    "imported_vocabularies",
+    "manually_added_vocabularies",
+]
