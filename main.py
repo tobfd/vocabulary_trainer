@@ -337,19 +337,15 @@ def create_vocabulary_window():
     vocabulary_listbox.pack(pady=20, padx=20)
     vocabulary_listbox.config(height=get_height(vocabulary_listbox), width=max_width)
 
-    # Label for the English Entry
     english_label = tkk.Label(input_frame, text="English:", font="Calibri 16")
     english_label.pack(pady=5, padx=20, anchor="w")
 
-    # Entry for English Word
     english_entry = tkk.Entry(input_frame, textvariable=english)
     english_entry.pack(pady=5, padx=20, fill="x")
 
-    # Label for the German Entry
     german_label = tkk.Label(input_frame, text="German:", font="Calibri 16")
     german_label.pack(pady=5, padx=20, anchor="w")
 
-    # Entry for German Word
     german_entry = tkk.Entry(input_frame, textvariable=german)
     german_entry.pack(pady=5, padx=20, fill="x")
 
@@ -358,6 +354,8 @@ def create_vocabulary_window():
 
     add_button = tkk.Button(frame, text="Add", command=add_vocabulary, bootstyle="success")
     remove_button = tkk.Button(frame, text="Remove", command=remove_vocabulary, bootstyle="danger")
+    vocabulary_window.bind("<Delete>", lambda _: remove_vocabulary())
+    vocabulary_window.bind("<Return>", lambda _: add_vocabulary())
 
     import_button = tkk.Button(input_frame, text="Import", command=import_vocabulary, width=15)
     save_button = tkk.Button(input_frame, text="Save", command=save_vocabulary, width=15)
