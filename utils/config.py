@@ -48,7 +48,7 @@ def load_default_config() -> dict:
     return {
         "app": {
             "theme": "darkly",
-            "max_vocab_list_display": 10,
+            "max_vocab_list_display": 5,
             "debug_mode": False,
             "show_credits": True,
         },
