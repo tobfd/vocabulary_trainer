@@ -27,6 +27,7 @@ debug("Config:", *config.items())
 
 THEME = app["theme"] if app["theme"] in standard.STANDARD_THEMES.keys() else "darkly"
 MAX_VOCAB_LIST_DISPLAY = app["max_vocab_list_display"]
+SHOW_CREDITS = app["show_credits"]
 SHOW_STATS = learning["show_stats"]
 SHOW_SOLUTION_AFTER_WRONG = learning["show_solution_after_wrong"]
 SHOW_CORRECT_MESSAGEBOX = learning["show_correct_messagebox"]
@@ -270,6 +271,14 @@ def import_vocabulary():
             exists = vocabulary.exists(db.get_all_vocabularies())
             if not exists:
                 db.add_vocabulary(vocabulary)
+                vocabulary_listbox.insert(
+                    1,
+                    f"{", ".join([v.strip() for v in english_vocabulary.split(",")])} - {german_vocabulary.strip()}",
+                )
+                vocabulary_listbox.config(
+                    height=get_height(vocabulary_listbox),
+                    width=max(v.get_english_max_length() for v in db.get_all_vocabularies()),
+                )
                 stats_db.update_stats("imported_vocabularies")
             else:
                 debug(f"Vocabulary already exists: {vocabulary}")
@@ -303,10 +312,10 @@ def show_stats_window():
 
 
 def create_vocabulary_window():
-    vocabulary_window = tkk.Toplevel(title="Vocabularies", topmost=True)
+    vocabulary_window = tkk.Toplevel(title="Vocabularies")
     vocabulary_window.grab_set()
     vocabulary_window.focus_set()
-    center_window(vocabulary_window, window_height=500, window_width=300)
+    center_window(vocabulary_window, window_height=620, window_width=300)
     input_frame = tkk.Frame(vocabulary_window)
     title = tkk.Label(master=vocabulary_window, text="Vocabularies", font=FONT + " bold")
     title.pack(pady=10, padx=20)
@@ -329,29 +338,35 @@ def create_vocabulary_window():
     vocabulary_listbox.pack(pady=20, padx=20)
     vocabulary_listbox.config(height=get_height(vocabulary_listbox), width=max_width)
 
-    # Label for the English Entry
     english_label = tkk.Label(input_frame, text="English:", font="Calibri 16")
     english_label.pack(pady=5, padx=20, anchor="w")
 
-    # Entry for English Word
     english_entry = tkk.Entry(input_frame, textvariable=english)
     english_entry.pack(pady=5, padx=20, fill="x")
 
-    # Label for the German Entry
     german_label = tkk.Label(input_frame, text="German:", font="Calibri 16")
     german_label.pack(pady=5, padx=20, anchor="w")
 
-    # Entry for German Word
     german_entry = tkk.Entry(input_frame, textvariable=german)
     german_entry.pack(pady=5, padx=20, fill="x")
 
     # Buttons
     frame = tkk.Frame(input_frame)
+
     add_button = tkk.Button(frame, text="Add", command=add_vocabulary, bootstyle="success")
     remove_button = tkk.Button(frame, text="Remove", command=remove_vocabulary, bootstyle="danger")
+    vocabulary_window.bind("<Delete>", lambda _: remove_vocabulary())
+    vocabulary_window.bind("<Return>", lambda _: add_vocabulary())
 
+    import_button = tkk.Button(input_frame, text="Import", command=import_vocabulary, width=15)
+    save_button = tkk.Button(input_frame, text="Save", command=save_vocabulary, width=15)
+
+    frame.pack(side="top", pady=10)
     add_button.pack(side="left", padx=10)
-    remove_button.pack(side="right", padx=10)
+    remove_button.pack(side="left", padx=10)
+
+    import_button.pack(side="top", pady=10)
+    save_button.pack(side="top", pady=10)
 
     frame.pack(pady=20)
 
@@ -360,7 +375,7 @@ def create_vocabulary_window():
 
 # window setup
 main_window = tkk.Window(themename=THEME, title="Vocabulary Trainer", iconphoto="img/logo.png")
-center_window(main_window, window_width=500, window_height=500)
+center_window(main_window, window_width=400, window_height=450)
 main_window.resizable(False, False)
 
 # title
@@ -372,11 +387,13 @@ vocabulary_frame = tkk.Frame(main_window)
 exit_frame = tkk.Frame(main_window)
 credit_frame = tkk.Frame(main_window)
 
-tkk.Label(
+credit = tkk.Label(
     master=credit_frame,
     text=f"Vocabulary Trainer © {datetime.now().year} by Tobias Schmitt",
     font="Calibri 12",
-).pack()
+)
+if SHOW_CREDITS:
+    credit.pack(pady=10)
 
 english = tkk.StringVar()
 german = tkk.StringVar()
@@ -392,8 +409,6 @@ wrong_vocabulary_learn_button = tkk.Button(
 )
 
 # side buttons
-import_button = tkk.Button(vocabulary_frame, text="Import", command=import_vocabulary, width=25)
-save_button = tkk.Button(vocabulary_frame, text="Save", command=save_vocabulary, width=25)
 stats_button = tkk.Button(vocabulary_frame, text="Stats", command=show_stats_window, width=25)
 exit_button = tkk.Button(exit_frame, text="Exit", command=lambda: main_window.quit(), width=25)
 
@@ -401,8 +416,6 @@ exit_button = tkk.Button(exit_frame, text="Exit", command=lambda: main_window.qu
 learn_button.pack(pady=10, fill="x")
 wrong_vocabulary_learn_button.pack(pady=10, fill="x")
 vocab_button.pack(pady=10, fill="x")
-import_button.pack(pady=10, fill="x")
-save_button.pack(pady=10, fill="x")
 stats_button.pack(pady=10, fill="x")
 exit_button.pack(pady=20, fill="x")
 
