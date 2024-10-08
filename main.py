@@ -27,6 +27,7 @@ debug("Config:", *config.items())
 
 THEME = app["theme"] if app["theme"] in standard.STANDARD_THEMES.keys() else "darkly"
 MAX_VOCAB_LIST_DISPLAY = app["max_vocab_list_display"]
+SHOW_CREDITS = app["show_credits"]
 SHOW_STATS = learning["show_stats"]
 SHOW_SOLUTION_AFTER_WRONG = learning["show_solution_after_wrong"]
 SHOW_CORRECT_MESSAGEBOX = learning["show_correct_messagebox"]
@@ -386,11 +387,13 @@ vocabulary_frame = tkk.Frame(main_window)
 exit_frame = tkk.Frame(main_window)
 credit_frame = tkk.Frame(main_window)
 
-tkk.Label(
+credit = tkk.Label(
     master=credit_frame,
     text=f"Vocabulary Trainer © {datetime.now().year} by Tobias Schmitt",
     font="Calibri 12",
-).pack()
+)
+if SHOW_CREDITS:
+    credit.pack(pady=10)
 
 english = tkk.StringVar()
 german = tkk.StringVar()

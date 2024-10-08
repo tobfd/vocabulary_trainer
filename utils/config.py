@@ -46,7 +46,12 @@ def load_config() -> dict:
 
 def load_default_config() -> dict:
     return {
-        "app": {"theme": "darkly", "max_vocab_list_display": 10, "debug_mode": False},
+        "app": {
+            "theme": "darkly",
+            "max_vocab_list_display": 10,
+            "debug_mode": False,
+            "show_credits": True,
+        },
         "learning": {
             "show_correct_messagebox": False,
             "show_solution_after_wrong": True,
