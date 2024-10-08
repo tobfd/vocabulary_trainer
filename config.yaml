@@ -1,0 +1,13 @@
+app:
+  debug_mode: false                   # Enables or disables the debug mode. When set to 'true' additional debugging information will be displayed. Default is 'false'. Console based window required
+  max_vocab_list_display: 5           # Maximum number of vocabulary items to display in the vocabulary list at once. Default is 5
+  show_credits: true                  # When set to 'true', the credits will be displayed at the bottom of the main menu. Default is 'true'.
+  theme: darkly                       # The theme of the application. Other dark themes: https://ttkbootstrap.readthedocs.io/en/latest/themes/dark/ and light themes: https://ttkbootstrap.readthedocs.io/en/latest/themes/light/. Default is 'darkly'
+learning:
+  case_sensitive: false               # Whether vocabulary answers are case-sensitive. Default is 'false'
+  learning_session_length: 0          # Number of words to be included in each learning session. Default is 0 words. 0 is unlimited
+  max_wrong_attempts: 3               # The maximum number of wrong attempts allowed before showing the correct solution. Default is 3
+  randomize_order: true               # Randomizes the order of the vocabulary during learning sessions. Default is 'true'
+  show_correct_messagebox: false      # If set to 'true' a message box will appear when the answer is correct. Default is 'false'
+  show_solution_after_wrong: true     # If set to 'true' the correct solution will be shown after a wrong answer is given. Default is 'true'
+  show_stats: true                    # When enabled a statistics window showing correct and incorrect answers will be displayed after the learning session. Default is 'true'
