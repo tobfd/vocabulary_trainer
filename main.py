@@ -158,7 +158,7 @@ def learn():
             if SHOW_CORRECT_MESSAGEBOX:
                 messagebox.showinfo("Correct", "Correct answer!", parent=learn_window)
             row_solution.set("")
-            wrong_attempts = 0
+            wrong_attempts = 1
             learning_session_length += 1
             next_word()
         else:
