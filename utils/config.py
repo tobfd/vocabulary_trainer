@@ -57,7 +57,7 @@ def load_default_config() -> dict:
             "show_solution_after_wrong": True,
             "show_stats": True,
             "randomize_order": True,
-            "max_wrong_attempts": 3,
+            "max_wrong_attempts": 1,
             "learning_session_length": 0,
             "case_sensitive": False,
         },
