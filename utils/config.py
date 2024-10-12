@@ -1,7 +1,7 @@
 import os
 
 import yaml
-from print_color import print
+from ezcord import log
 
 from utils.database import LOCAL_APP_DATA
 
@@ -12,12 +12,7 @@ CONFIG_FILE = LOCAL_APP_DATA + "\\tobfd\\config.yaml"
 def validate_and_merge_config(user_config: dict, default_config: dict) -> dict:
     for key, default_value in default_config.items():
         if key not in user_config:
-            print(
-                f"Missing key '{key}' in config.yaml. Adding default value: {default_value}",
-                tag="Warning",
-                tag_color="red",
-                color="white",
-            )
+            log.debug(f"Missing key '{key}' in config.yaml. Adding default value: {default_value}")
             user_config[key] = default_value
         else:
             # If the value is a dictionary, recurse

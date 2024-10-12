@@ -6,7 +6,7 @@ from tkinter import filedialog, messagebox
 from tkinter.constants import MULTIPLE
 
 import ttkbootstrap as tkk
-from print_color import print
+from ezcord import log, set_log
 from ttkbootstrap.themes import standard
 
 from models import Vocabulary, VocabularyType
@@ -16,14 +16,11 @@ config = load_config()
 app = config["app"]
 learning = config["learning"]
 DEBUG_MODE = app["debug_mode"]
+set_log(log_level=10)
 
 
-def debug(*args):
-    if DEBUG_MODE:
-        print(*args, color="white", tag_color="magenta", tag="DEBUG")
+log.debug(f"Config: {config.items()}")
 
-
-debug("Config:", *config.items())
 
 THEME = app["theme"] if app["theme"] in standard.STANDARD_THEMES.keys() else "darkly"
 MAX_VOCAB_LIST_DISPLAY = app["max_vocab_list_display"]
@@ -68,7 +65,7 @@ def center_window(
 
 
 def show_welcome_window():
-    debug("Showing welcome window")
+    log.debug("Showing welcome window")
     welcome_window = tkk.Toplevel(title="Welcome", topmost=True)
     welcome_window.grab_set()
     welcome_window.focus_set()
@@ -87,7 +84,7 @@ def learn():
     learn_window = tkk.Toplevel(title="Learning", topmost=True)
     learn_window.grab_set()
     learn_window.focus_set()
-    debug(f"Start {'wrong' if learn_wrong else 'normal'} learning session")
+    log.debug(f"Start {'wrong' if learn_wrong else 'normal'} learning session")
     center_window(learn_window)
     vocabularies = db.get_all_vocabularies(
         vocabulary_type=VocabularyType.Wrong if learn_wrong else VocabularyType.Normal
@@ -144,7 +141,7 @@ def learn():
     def submit():
         learn_window.grab_set()
         solution = row_solution.get()
-        debug(f"Input: {solution}, Correct: {correct_answer}")
+        log.debug(f"Input: {solution}, Correct: {correct_answer}")
         global correct_count, wrong_count, wrong_attempts, learning_session_length
         if (solution if CASE_SENSITIVE else solution.lower()) in [
             (answer if CASE_SENSITIVE else answer.lower()) for answer in correct_answer
@@ -201,7 +198,7 @@ def remove_vocabulary():
         vocabulary_listbox.delete(index)
         english_vocabulary, german_vocabulary = vocabulary.split(" - ")
         vocabulary = get_vocabulary(Vocabulary(english_vocabulary, german_vocabulary))
-        debug(f"Successfully removed: {vocabulary}")
+        log.debug(f"Successfully removed: {vocabulary}")
         db.delete_vocabulary(vocabulary)
     vocabulary_listbox.config(height=get_height(vocabulary_listbox))
 
@@ -265,7 +262,7 @@ def import_vocabulary():
             try:
                 english_vocabulary, german_vocabulary = line.split(":")
             except ValueError as e:
-                debug(f"Error {e} while splitting line: {line}")
+                log.debug(f"Error {e} while splitting line: {line}")
                 continue
             vocabulary = Vocabulary(english_vocabulary, german_vocabulary.strip())
             exists = vocabulary.exists(db.get_all_vocabularies())
@@ -281,7 +278,7 @@ def import_vocabulary():
                 )
                 stats_db.update_stats("imported_vocabularies")
             else:
-                debug(f"Vocabulary already exists: {vocabulary}")
+                log.debug(f"Vocabulary already exists: {vocabulary}")
 
 
 def show_stats_window():
@@ -432,5 +429,5 @@ if len(sys.argv) > 1:
 
 
 # run
-debug("Running main window")
+log.debug("Running main window")
 main_window.mainloop()
