@@ -6,22 +6,20 @@ from tkinter import filedialog, messagebox
 from tkinter.constants import MULTIPLE
 
 import ttkbootstrap as tkk
-from ezcord import log, set_log
 from ttkbootstrap.themes import standard
 
 from models import Vocabulary, VocabularyType
-from utils import StatisticsDB, VocabularyDB, load_config
+from utils import StatisticsDB, VocabularyDB, load_config, logger
 
 config = load_config()
 app = config["app"]
 learning = config["learning"]
-DEBUG_MODE = app["debug_mode"]
-set_log(log_level=10)
 
 
-log.debug(f"Config: {config.items()}")
+logger.debug(f"Config: {config.items()}")
 
 
+can_resize_main_window = app["can_resize_main_window"]
 THEME = app["theme"] if app["theme"] in standard.STANDARD_THEMES.keys() else "darkly"
 MAX_VOCAB_LIST_DISPLAY = app["max_vocab_list_display"]
 SHOW_CREDITS = app["show_credits"]
@@ -65,7 +63,7 @@ def center_window(
 
 
 def show_welcome_window():
-    log.debug("Showing welcome window")
+    logger.debug("Showing welcome window")
     welcome_window = tkk.Toplevel(title="Welcome", topmost=True)
     welcome_window.grab_set()
     welcome_window.focus_set()
@@ -84,7 +82,7 @@ def learn():
     learn_window = tkk.Toplevel(title="Learning", topmost=True)
     learn_window.grab_set()
     learn_window.focus_set()
-    log.debug(f"Start {'wrong' if learn_wrong else 'normal'} learning session")
+    logger.debug(f"Start {'wrong' if learn_wrong else 'normal'} learning session")
     center_window(learn_window)
     vocabularies = db.get_all_vocabularies(
         vocabulary_type=VocabularyType.Wrong if learn_wrong else VocabularyType.Normal
@@ -141,7 +139,7 @@ def learn():
     def submit():
         learn_window.grab_set()
         solution = row_solution.get()
-        log.debug(f"Input: {solution}, Correct: {correct_answer}")
+        logger.debug(f"Input: {solution}, Correct: {correct_answer}")
         global correct_count, wrong_count, wrong_attempts, learning_session_length
         if (solution if CASE_SENSITIVE else solution.lower()) in [
             (answer if CASE_SENSITIVE else answer.lower()) for answer in correct_answer
@@ -198,7 +196,7 @@ def remove_vocabulary():
         vocabulary_listbox.delete(index)
         english_vocabulary, german_vocabulary = vocabulary.split(" - ")
         vocabulary = get_vocabulary(Vocabulary(english_vocabulary, german_vocabulary))
-        log.debug(f"Successfully removed: {vocabulary}")
+        logger.debug(f"Successfully removed: {vocabulary}")
         db.delete_vocabulary(vocabulary)
     vocabulary_listbox.config(height=get_height(vocabulary_listbox))
 
@@ -262,7 +260,7 @@ def import_vocabulary():
             try:
                 english_vocabulary, german_vocabulary = line.split(":")
             except ValueError as e:
-                log.debug(f"Error {e} while splitting line: {line}")
+                logger.debug(f"Error {e} while splitting line: {line}")
                 continue
             vocabulary = Vocabulary(english_vocabulary, german_vocabulary.strip())
             exists = vocabulary.exists(db.get_all_vocabularies())
@@ -278,7 +276,7 @@ def import_vocabulary():
                 )
                 stats_db.update_stats("imported_vocabularies")
             else:
-                log.debug(f"Vocabulary already exists: {vocabulary}")
+                logger.debug(f"Vocabulary already exists: {vocabulary}")
 
 
 def show_stats_window():
@@ -373,7 +371,8 @@ def create_vocabulary_window():
 # window setup
 main_window = tkk.Window(themename=THEME, title="Vocabulary Trainer", iconphoto="img/logo.png")
 center_window(main_window, window_width=400, window_height=450)
-main_window.resizable(False, False)
+if not can_resize_main_window:
+    main_window.resizable(False, False)
 
 # title
 title_label = tkk.Label(master=main_window, text="Vocabulary Trainer", font=FONT + " bold")
@@ -429,5 +428,5 @@ if len(sys.argv) > 1:
 
 
 # run
-log.debug("Running main window")
+logger.debug("Running main window")
 main_window.mainloop()

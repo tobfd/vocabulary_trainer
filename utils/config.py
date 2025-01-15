@@ -1,10 +1,11 @@
 import os
 
 import yaml
-from ezcord import log
+from ezcord import set_log
 
 from utils.database import LOCAL_APP_DATA
 
+logger = set_log(log_level=10)
 os.mkdir(f"{LOCAL_APP_DATA}\\tobfd") if not os.path.exists(f"{LOCAL_APP_DATA}\\tobfd") else None
 CONFIG_FILE = LOCAL_APP_DATA + "\\tobfd\\config.yaml"
 
@@ -12,7 +13,9 @@ CONFIG_FILE = LOCAL_APP_DATA + "\\tobfd\\config.yaml"
 def validate_and_merge_config(user_config: dict, default_config: dict) -> dict:
     for key, default_value in default_config.items():
         if key not in user_config:
-            log.debug(f"Missing key '{key}' in config.yaml. Adding default value: {default_value}")
+            logger.debug(
+                f"Missing key '{key}' in config.yaml. Adding default value: {default_value}"
+            )
             user_config[key] = default_value
         else:
             # If the value is a dictionary, recurse
@@ -44,7 +47,7 @@ def load_default_config() -> dict:
         "app": {
             "theme": "darkly",
             "max_vocab_list_display": 5,
-            "debug_mode": False,
+            "can_resize_main_window": False,
             "show_credits": True,
         },
         "learning": {
