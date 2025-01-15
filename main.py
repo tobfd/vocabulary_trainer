@@ -19,7 +19,7 @@ learning = config["learning"]
 logger.debug(f"Config: {config.items()}")
 
 
-can_resize_main_window = app["can_resize_main_window"]
+CAN_RESIZE_MAIN_WINDOW = app["can_resize_main_window"]
 THEME = app["theme"] if app["theme"] in standard.STANDARD_THEMES.keys() else "darkly"
 MAX_VOCAB_LIST_DISPLAY = app["max_vocab_list_display"]
 SHOW_CREDITS = app["show_credits"]
@@ -371,7 +371,7 @@ def create_vocabulary_window():
 # window setup
 main_window = tkk.Window(themename=THEME, title="Vocabulary Trainer", iconphoto="img/logo.png")
 center_window(main_window, window_width=400, window_height=450)
-if not can_resize_main_window:
+if not CAN_RESIZE_MAIN_WINDOW:
     main_window.resizable(False, False)
 
 # title
