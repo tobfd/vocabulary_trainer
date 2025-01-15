@@ -12,7 +12,7 @@
 2. Write the vocabulary in the following format
 
 English:  
-It is possible to add multiple translations by separating them with a "," a space is not necessary but it works too
+You can add multiple translations by separating them with a comma (,). Spaces are optional but accepted
 ```text
 false, wrong
 ```
@@ -40,21 +40,19 @@ The vocabulary is added
 1. Click the ``Vocabularies`` button
 2. Click on the vocabulary you want to remove
 3. Click the ``Remove`` button or press ``DEL``
-4. The vocabulary has been removed
+4. The vocabulary will be removed
 
 ### Learn
-#### Learn random vocabularies from the list
+#### Learn random vocabularies
 1. Click the ``Learn`` button
-2. Write the solution
-3. Submit the solution by pressing ``ENTER`` or clicking the ``Submit`` button
+2. Type your answer in the input field
+3. Submit your answer by pressing ``ENTER`` or clicking the ``Submit`` button
 #### Learn all the wrong words
 1. Click on the ``Learn wrong vocabularies`` button
-2. Write the solution
+2. Enter the correct answers for the words you got wrong
 
 ### Settings
 1. press ``WIN + R``
-2. Type ```%localappdata%\tobfd```
-3. press the ``OK`` button or press ``ENTER``
+2. Type ```%localappdata%\tobfd``` and press ``OK`` or ``ENTER``
 4. open the ``config.yaml``
-5. Change the settings
-6. setting descriptions are in the config.yaml on github
+5. Modify the settings as needed. Refer to the setting descriptions available in the ``config.yaml`` file on GitHub
