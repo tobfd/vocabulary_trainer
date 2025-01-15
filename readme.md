@@ -1,7 +1,8 @@
 # Vocabulary Trainer
 ## Installation
-1. Download the latest`` setup.exe`` from the Releases tab
+1. Download the latest ``setup.exe`` from the Releases tab
 2. Run the ``setup.exe``
+3. Follow the installation instructions
 
 ## Usage
 
@@ -10,10 +11,10 @@
 1. Click the ``Vocabularies`` button
 2. Write the vocabulary in the following format
 
-English:
+English:  
+It is possible to add multiple translations by separating them with a "," a space is not necessary but it works too
 ```text
 false, wrong
-false,wrong
 ```
 German:
 ```text
@@ -22,17 +23,17 @@ falsch
 3. Click the ``Add`` button or press ``ENTER``
 #### Import many vocabularies
 1. Click the ``Import`` button in the ``Vocabularies`` window
-2. Select a .txt file with the following format
+2. Select a .txt file with the following format:
 ```text
-false,wrong:falsch
-door:tür
-hello:hallo
-exam:test
-window:fenster
+false,wrong:Falsch
+door:Tür
+hello:Hallo
+exam,test:Test
+window:Fenster
 ```
 The vocabulary is added
 ### Save
-1. Click the ``Save`` Button in the ``Vocabularies`` window
+1. Click the ``Save`` button in the ``Vocabularies`` window
 2. Choose a directory where you want to save the .txt file
 
 ### Remove a vocabulary
@@ -53,6 +54,7 @@ The vocabulary is added
 ### Settings
 1. press ``WIN + R``
 2. Type ```%localappdata%\tobfd```
-3. open the ``config.yaml``
-4. Change the settings
-5. setting descriptions are in the config.yaml on github
+3. press the ``OK`` button or press ``ENTER``
+4. open the ``config.yaml``
+5. Change the settings
+6. setting descriptions are in the config.yaml on github
