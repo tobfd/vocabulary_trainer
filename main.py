@@ -385,7 +385,7 @@ credit_frame = tkk.Frame(main_window)
 
 credit = tkk.Label(
     master=credit_frame,
-    text=f"Vocabulary Trainer © {datetime.now().year} by Tobias Schmitt",
+    text=f"Vocabulary Trainer © 2024-{datetime.now().year} by Tobias Schmitt",
     font="Calibri 12",
 )
 if SHOW_CREDITS:
