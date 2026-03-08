@@ -48,7 +48,6 @@ def load_default_config() -> dict:
             "theme": "darkly",
             "max_vocab_list_display": 5,
             "can_resize_main_window": False,
-            "show_credits": True,
         },
         "learning": {
             "show_correct_messagebox": False,

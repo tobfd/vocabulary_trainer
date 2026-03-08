@@ -1,7 +1,6 @@
 app:
   can_resize_main_window: false       # When set to 'true', the main window can be resized
   max_vocab_list_display: 5           # Maximum number of vocabulary items to display in the vocabulary list at once. Default is 5
-  show_credits: true                  # When set to 'true', the credits will be displayed at the bottom of the main menu. Default is 'true'
   theme: darkly                       # The theme of the application. Other dark themes: https://ttkbootstrap.readthedocs.io/en/latest/themes/dark/ and light themes: https://ttkbootstrap.readthedocs.io/en/latest/themes/light/. Default is 'darkly'
 learning:
   case_sensitive: false               # Whether vocabulary answers are case-sensitive. Default is 'false'
