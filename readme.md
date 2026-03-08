@@ -1,17 +1,48 @@
 # Vocabulary Trainer
+Simple, minimalistic, and practical vocabulary trainer.
+
+![Start Screen](.github/start_screen.png)
+
 ## Installation
-1. Download the latest ``setup.exe`` from the Releases tab
+
+### Portable (Recommended)
+1. Download the latest [Vocabulary-Trainer.zip](https://github.com/tobfd/vocabulary_trainer/releases/latest/download/Vocabulary-Trainer.zip)
+2. Extract the ``.zip`` file
+3. Run ``Vocabulary-Trainer.exe``
+
+### Installer
+1. Download the latest [setup.exe](https://github.com/tobfd/vocabulary_trainer/releases/latest/download/setup.exe)
 2. Run the ``setup.exe``
 3. Follow the installation instructions
+
+## Run from Source (Python)
+If you have Python installed, you can run the application directly without installing it:
+
+1. Clone the repository
+   ```bash
+   git clone https://github.com/tobfd/vocabulary_trainer.git
+   cd vocabulary_trainer
+   ```
+2. Install the dependencies
+   ```bash
+   pip install -r requirements.txt
+   ```
+3. Run the application
+   ```bash
+   python main.py
+   ```
 
 ## Usage
 
 ### Vocabularies
+
+![Vocabularies](.github/vocabularies.png)
+
 #### Manually add a vocabulary
 1. Click the ``Vocabularies`` button
 2. Write the vocabulary in the following format
 
-English:  
+English:
 You can add multiple translations by separating them with a comma (,). Spaces are optional but accepted
 ```text
 false, wrong
@@ -43,6 +74,9 @@ The vocabulary is added
 4. The vocabulary will be removed
 
 ### Learn
+
+![Learning](.github/learning.png)
+
 #### Learn random vocabularies
 1. Click the ``Learn`` button
 2. Type your answer in the input field
@@ -50,6 +84,10 @@ The vocabulary is added
 #### Learn all the wrong words
 1. Click on the ``Learn wrong vocabularies`` button
 2. Enter the correct answers for the words you got wrong
+
+### Stats
+
+![Stats](.github/stats.png)
 
 ### Settings
 1. press ``WIN + R``
