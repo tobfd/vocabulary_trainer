@@ -59,11 +59,7 @@
   },
   {
    "optionDest": "datas",
-   "value": "C:/Users/tobia/PycharmProjects/vocabulary_trainer/models.py;."
-  },
-  {
-   "optionDest": "datas",
-   "value": "C:/Users/tobia/PycharmProjects/vocabulary_trainer/utils;utils/"
+   "value": "C:/Users/tobia/PycharmProjects/vocabulary_trainer/img;img/"
   }
  ],
  "nonPyinstallerOptions": {

@@ -1,0 +1,114 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "vocabulary-trainer"
+dynamic = ["version"]
+description = "A desktop application for learning English vocabulary."
+readme = "readme.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "tobfd" }]
+requires-python = ">=3.12"
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Win32 (MS Windows)",
+    "Environment :: X11 Applications",
+    "Intended Audience :: Education",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Education",
+]
+dependencies = [
+    "platformdirs>=4.2",
+    "PyYAML>=6.0",
+    "ttkbootstrap>=2.2,<3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "mypy>=1.13",
+    "pre-commit>=4.0",
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "ruff>=0.15",
+    "types-PyYAML",
+]
+
+[project.scripts]
+vocabulary-trainer = "vocabulary_trainer.__main__:main"
+
+[project.urls]
+Repository = "https://github.com/tobfd/vocabulary_trainer"
+
+[tool.hatch.version]
+path = "vocabulary_trainer/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["vocabulary_trainer"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # isort
+    "N",        # pep8-naming
+    "D",        # pydocstyle
+    "UP",       # pyupgrade
+    "B",        # flake8-bugbear
+    "A",        # flake8-builtins
+    "C4",       # flake8-comprehensions
+    "FBT",      # flake8-boolean-trap
+    "PT",       # flake8-pytest-style
+    "RET",      # flake8-return
+    "SIM",      # flake8-simplify
+    "PTH",      # flake8-use-pathlib
+    "S",        # flake8-bandit
+    "BLE",      # flake8-blind-except
+    "ERA",      # eradicate
+    "PL",       # pylint
+    "RUF",      # ruff-specific rules
+]
+ignore = [
+    "D105",     # magic methods are self-explanatory
+    "D107",     # __init__ parameters are documented on the class
+    "PLR0913",  # too many arguments
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D", "S101", "PLR2004", "FBT"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+files = ["vocabulary_trainer", "tests", "main.py"]
+
+[[tool.mypy.overrides]]
+# ttkbootstrap widgets accept arbitrary keyword arguments and are not annotated.
+module = ["vocabulary_trainer.ui.*", "tests.test_ui"]
+disallow_untyped_calls = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers", "--strict-config", "-ra"]
+markers = ["gui: tests that need a display to create Tk windows"]
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["vocabulary_trainer"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true

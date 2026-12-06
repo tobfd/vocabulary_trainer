@@ -1,4 +1,22 @@
-output
-.venv
-.idea
-__pycache__
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+
+# Tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Builds
+build/
+dist/
+output/
+
+# IDEs
+.idea/
+.vscode/

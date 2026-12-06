@@ -1,3 +1,0 @@
-ttkbootstrap
-pyyaml
-ezcord
