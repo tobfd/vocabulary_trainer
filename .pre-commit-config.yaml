@@ -1,5 +1,5 @@
 ci:
-    autoupdate_schedule: quarterly
+  autoupdate_schedule: quarterly
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
@@ -7,44 +7,28 @@ repos:
     hooks:
       - id: trailing-whitespace
       - id: end-of-file-fixer
-      - id: check-docstring-first
       - id: check-yaml
+      - id: check-toml
+      - id: check-added-large-files
+      - id: check-merge-conflict
+      - id: mixed-line-ending
+        args: [--fix=lf]
 
-  - repo: https://github.com/PyCQA/autoflake
-    rev: v2.3.3
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
     hooks:
-    -   id: autoflake
-        args:
-        - --remove-all-unused-imports
-        - --remove-unused-variables
-
-  - repo: https://github.com/psf/black
-    rev: 26.3.0
-    hooks:
-      - id: black
-        args: [--safe, --line-length=100]
-
-  - repo: https://github.com/PyCQA/isort
-    rev: 8.0.1
-    hooks:
-      - id: isort
-        args: ["--profile", "black"]
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
 
   - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v1.19.1
+    rev: v2.4.1
     hooks:
       - id: mypy
-        args: [--disable-error-code=name-defined, --disable-error-code=import, --disable-error-code=union-attr, --disable-error-code=assignment]
-
-  - repo: https://github.com/asottile/pyupgrade
-    rev: v3.21.2
-    hooks:
-      - id: pyupgrade
-        args: [--py312-plus]
-
-  - repo: https://github.com/DanielNoord/pydocstringformatter
-    rev: v0.7.5
-    hooks:
-      - id: pydocstringformatter
-        args:
-          [--style=numpydoc, --no-numpydoc-name-type-spacing]
+        # The settings live in pyproject.toml; the hook checks the whole project.
+        pass_filenames: false
+        additional_dependencies:
+          - platformdirs>=4.2
+          - pytest>=8.3
+          - ttkbootstrap>=2.2,<3
+          - types-PyYAML
