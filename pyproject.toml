@@ -96,7 +96,7 @@ files = ["vocabulary_trainer", "tests", "main.py"]
 
 [[tool.mypy.overrides]]
 # ttkbootstrap widgets accept arbitrary keyword arguments and are not annotated.
-module = ["vocabulary_trainer.ui.*", "tests.test_ui"]
+module = ["vocabulary_trainer.ui.*", "test_ui"]
 disallow_untyped_calls = false
 
 [tool.pytest.ini_options]

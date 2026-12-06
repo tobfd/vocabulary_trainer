@@ -25,11 +25,37 @@ logger = logging.getLogger(__name__)
 ICON_NAME = "logo.png"
 
 
+def create_root(theme: str) -> ttk.App:
+    """Create the application root window with the given color theme.
+
+    ttkbootstrap supports exactly one root window per process, so this is called once
+    and the result is shared by every window of the application.
+    """
+    icon = find_asset(ICON_NAME)
+    if icon is None:
+        logger.warning("Application icon %s not found", ICON_NAME)
+    root = ttk.App(title=APP_NAME, theme=DEFAULT_THEME, iconphoto=str(icon) if icon else "")
+    root.withdraw()  # Shown by MainWindow once its content is in place.
+    apply_theme(theme)
+    return root
+
+
+def apply_theme(theme: str) -> None:
+    """Switch to ``theme``, or keep the current theme if it does not exist."""
+    try:
+        ttk.Style().theme_use(theme)
+    except tk.TclError:
+        logger.warning("Unknown theme %r, using %r instead", theme, DEFAULT_THEME)
+        ttk.Style().theme_use(DEFAULT_THEME)
+
+
 class MainWindow:
-    """Creates the main window and opens the other windows from it.
+    """Fills the root window with the main menu and opens the other windows from it.
 
     Parameters
     ----------
+    root
+        The application root window, see :func:`create_root`.
     config
         The user configuration.
     repository
@@ -39,42 +65,41 @@ class MainWindow:
     """
 
     def __init__(
-        self, config: Config, repository: VocabularyRepository, log_file: Path | None = None
+        self,
+        root: ttk.App,
+        config: Config,
+        repository: VocabularyRepository,
+        log_file: Path | None = None,
     ) -> None:
+        self.root = root
         self._config = config
         self._repository = repository
         self._log_file = log_file
 
-        icon = find_asset(ICON_NAME)
-        if icon is None:
-            logger.warning("Application icon %s not found", ICON_NAME)
-        self.root = ttk.App(
-            title=APP_NAME, theme=DEFAULT_THEME, iconphoto=str(icon) if icon else ""
+        root.report_callback_exception = self._report_exception
+        root.resizable(
+            width=config.app.can_resize_main_window, height=config.app.can_resize_main_window
         )
-        self.root.withdraw()
-        self.root.report_callback_exception = self._report_exception
-        self._apply_theme(config.app.theme)
 
-        if not config.app.can_resize_main_window:
-            self.root.resizable(width=False, height=False)
-
-        add_title(self.root, APP_NAME)
-        buttons = ttk.Frame(self.root, padding=(PADDING * 2, 0, PADDING * 2, PADDING))
+        self.frame = ttk.Frame(root)
+        self.frame.pack(fill="both", expand=True)
+        add_title(self.frame, APP_NAME)
+        buttons = ttk.Frame(self.frame, padding=(PADDING * 2, 0, PADDING * 2, PADDING))
         buttons.pack(fill="both", expand=True)
         actions = (
             ("Learn", self.learn_all, "primary"),
             ("Learn wrong vocabularies", self.learn_wrong, "primary"),
             ("Vocabularies", self.open_vocabularies, "info"),
             ("Statistics", self.open_statistics, "info"),
-            ("Exit", self.root.destroy, "secondary"),
+            ("Exit", root.destroy, "secondary"),
         )
         for text, command, style in actions:
             ttk.Button(
                 buttons, text=text, command=command, bootstyle=style, width=BUTTON_WIDTH
             ).pack(fill="x", pady=8)
 
-        self.root.bind("<Return>", lambda _event: self.learn_all())
-        show_centered(self.root, modal=False)
+        root.bind("<Return>", lambda _event: self.learn_all())
+        show_centered(root, modal=False)
 
     def run(self) -> None:
         """Run the event loop until the main window is closed."""
@@ -116,14 +141,6 @@ class MainWindow:
             messagebox.showinfo("No vocabularies", message, parent=self.root)
             return None
         return LearnWindow(self.root, session, self._config.learning)
-
-    def _apply_theme(self, theme: str) -> None:
-        if theme == DEFAULT_THEME:
-            return
-        try:
-            ttk.Style().theme_use(theme)
-        except tk.TclError:
-            logger.warning("Unknown theme %r, using %r instead", theme, DEFAULT_THEME)
 
     def _report_exception(
         self,

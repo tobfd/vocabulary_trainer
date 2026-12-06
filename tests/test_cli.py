@@ -16,6 +16,7 @@ def test_defaults() -> None:
 
     assert not args.first_run
     assert not args.debug
+    assert not args.smoke_test
     assert args.unknown == []
 
 

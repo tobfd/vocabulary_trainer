@@ -1,6 +1,7 @@
 # Vocabulary Trainer
 
 [![CI](https://github.com/tobfd/vocabulary_trainer/actions/workflows/ci.yml/badge.svg)](https://github.com/tobfd/vocabulary_trainer/actions/workflows/ci.yml)
+[![Build](https://github.com/tobfd/vocabulary_trainer/actions/workflows/build.yml/badge.svg)](https://github.com/tobfd/vocabulary_trainer/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Simple, minimalistic, and practical trainer for German → English vocabulary.
@@ -26,7 +27,7 @@ Simple, minimalistic, and practical trainer for German → English vocabulary.
 ### Installer
 
 1. Download the latest [setup.exe](https://github.com/tobfd/vocabulary_trainer/releases/latest/download/setup.exe)
-2. Run `setup.exe` and follow the instructions
+2. Run `setup.exe` and follow the instructions (no admin rights needed)
 
 ### From source
 
@@ -161,14 +162,46 @@ vocabulary_trainer/
 ├── logging_config.py  Log file setup
 └── ui/                Tkinter windows (ttkbootstrap)
 tests/                 pytest test suite
-installer/             auto-py-to-exe and InstallForge projects
+installer/             PyInstaller spec and Inno Setup script
 ```
 
-### Building the Windows executable
+### Building the Windows version
 
-Load `installer/auto_py_to_exe_config.json` in [auto-py-to-exe](https://pypi.org/project/auto-py-to-exe/)
-(adjust the absolute paths) and build. The InstallForge projects in `installer/` turn the output into
-`setup.exe`.
+GitHub Actions builds `Vocabulary-Trainer.zip` (portable) and `setup.exe` for every pull request and every
+push to `master`: open the **Build** workflow run and download them under *Artifacts*. The build is
+smoke-tested: the application is started and closed, and the installer is installed and uninstalled again.
+
+To build locally on Windows, install [Inno Setup](https://jrsoftware.org/isinfo.php) and run:
+
+```bash
+pip install . pyinstaller
+```
+
+```bash
+pyinstaller installer/vocabulary_trainer.spec --noconfirm
+```
+
+```bash
+iscc /DAppVersion=2.0.0 installer\setup.iss
+```
+
+Both files are written to `dist/`.
+
+### Publishing a release
+
+1. Raise `__version__` in `vocabulary_trainer/__init__.py` and merge the change into `master`.
+2. Tag the merge commit with the same version and push the tag:
+
+   ```bash
+   git tag 2.1.0
+   ```
+
+   ```bash
+   git push origin 2.1.0
+   ```
+
+The **Build** workflow then creates the GitHub release with `Vocabulary-Trainer.zip` and `setup.exe`, so the
+download links at the top of this page always point to the newest version.
 
 ## License
 

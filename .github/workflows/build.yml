@@ -1,0 +1,125 @@
+name: Build
+
+# Builds the portable ZIP and setup.exe for every pull request and every push to master.
+# Pushing a version tag such as 2.1.0 additionally publishes both files as a GitHub release.
+
+on:
+  push:
+    branches: [master]
+    tags: ["[0-9]+.[0-9]+.[0-9]+"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install . pyinstaller
+
+      - name: Read version
+        id: version
+        run: |
+          $version = python -c "import vocabulary_trainer; print(vocabulary_trainer.__version__)"
+          "version=$version" >> $env:GITHUB_OUTPUT
+          if ($env:GITHUB_REF_TYPE -eq "tag" -and $env:GITHUB_REF_NAME -ne $version) {
+            throw "Tag $env:GITHUB_REF_NAME does not match __version__ $version"
+          }
+
+      - name: Build application
+        run: pyinstaller installer/vocabulary_trainer.spec --noconfirm --clean
+
+      - name: Smoke test application
+        run: |
+          $env:VOCABULARY_TRAINER_DATA_DIR = Join-Path $env:RUNNER_TEMP "smoke-test-data"
+          $process = Start-Process dist\Vocabulary-Trainer\Vocabulary-Trainer.exe `
+            -ArgumentList "--smoke-test", "--debug" -PassThru
+          if (-not $process.WaitForExit(60000)) { $process.Kill(); throw "The application did not close" }
+          $log = Get-Content (Join-Path $env:VOCABULARY_TRAINER_DATA_DIR "vocabulary_trainer.log") -Raw
+          Write-Output $log
+          if ($process.ExitCode -ne 0) { throw "The application exited with code $($process.ExitCode)" }
+          if ($log -match "WARNING|ERROR") { throw "The log contains warnings or errors" }
+
+      - name: Create portable ZIP
+        run: Compress-Archive -Path dist\Vocabulary-Trainer -DestinationPath dist\Vocabulary-Trainer.zip
+
+      - name: Install Inno Setup
+        run: |
+          $iscc = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup *\ISCC.exe", "$env:ProgramFiles\Inno Setup *\ISCC.exe" -ErrorAction SilentlyContinue |
+            Select-Object -First 1
+          if (-not $iscc) {
+            choco install innosetup --no-progress -y
+            $iscc = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup *\ISCC.exe", "$env:ProgramFiles\Inno Setup *\ISCC.exe" |
+              Select-Object -First 1
+          }
+          Write-Output "Using $($iscc.FullName)"
+          $iscc.DirectoryName >> $env:GITHUB_PATH
+
+      - name: Build installer
+        run: iscc /DAppVersion=${{ steps.version.outputs.version }} installer\setup.iss
+
+      - name: Test installer
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP "install-test"
+          Start-Process dist\setup.exe -Wait -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/CURRENTUSER", "/DIR=`"$dir`""
+          if (-not (Test-Path "$dir\Vocabulary-Trainer.exe")) { throw "The installer did not install the application" }
+          Start-Process "$dir\unins000.exe" -Wait -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES"
+          # The uninstaller finishes its work in a background copy of itself.
+          for ($i = 0; $i -lt 30 -and (Test-Path "$dir\Vocabulary-Trainer.exe"); $i++) { Start-Sleep -Seconds 1 }
+          if (Test-Path "$dir\Vocabulary-Trainer.exe") { throw "The uninstaller did not remove the application" }
+
+      - name: Upload build
+        id: upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: Vocabulary-Trainer-${{ steps.version.outputs.version }}
+          path: |
+            dist/Vocabulary-Trainer.zip
+            dist/setup.exe
+          if-no-files-found: error
+          retention-days: ${{ github.event_name == 'pull_request' && 14 || 90 }}
+
+      - name: Summary
+        run: |
+          "### Vocabulary Trainer ${{ steps.version.outputs.version }}" >> $env:GITHUB_STEP_SUMMARY
+          "[Download Vocabulary-Trainer.zip and setup.exe](${{ steps.upload.outputs.artifact-url }})" >> $env:GITHUB_STEP_SUMMARY
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: Vocabulary-Trainer-${{ needs.windows.outputs.version }}
+          path: dist
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" dist/Vocabulary-Trainer.zip dist/setup.exe
+          --repo "$GITHUB_REPOSITORY"
+          --title "Version $GITHUB_REF_NAME"
+          --generate-notes

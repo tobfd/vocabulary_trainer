@@ -1,18 +1,31 @@
-"""Smoke tests that drive the real windows. They are skipped when no display is available."""
+"""Smoke tests that drive the real windows.
 
+ttkbootstrap allows only one root window per process, so all tests share one root and
+every test removes the widgets it created. On Linux the tests are skipped when there is
+no display; run them with ``xvfb-run pytest``.
+"""
+
+import os
+import sys
 from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
 
-tk = pytest.importorskip("tkinter")
+pytest.importorskip("tkinter")
 
-from tkinter import filedialog, messagebox  # noqa: E402
+from tkinter import filedialog, messagebox
 
-from vocabulary_trainer.config import AppConfig, Config, LearningConfig  # noqa: E402
-from vocabulary_trainer.database import VocabularyRepository  # noqa: E402
-from vocabulary_trainer.models import Statistic, Vocabulary  # noqa: E402
-from vocabulary_trainer.ui.main_window import MainWindow  # noqa: E402
+import ttkbootstrap as ttk
+
+from vocabulary_trainer.config import DEFAULT_THEME, Config, LearningConfig
+from vocabulary_trainer.database import VocabularyRepository
+from vocabulary_trainer.models import Statistic
+from vocabulary_trainer.ui.main_window import (
+    MainWindow,
+    apply_theme,
+    create_root,
+)
 
 pytestmark = pytest.mark.gui
 
@@ -44,19 +57,25 @@ def dialogs(monkeypatch: pytest.MonkeyPatch) -> Dialogs:
     return Dialogs(monkeypatch)
 
 
-def _make_window(repository: VocabularyRepository, config: Config) -> MainWindow:
-    try:
-        return MainWindow(config, repository)
-    except tk.TclError as error:
-        pytest.skip(f"No display available: {error}")
+@pytest.fixture(scope="session")
+def root() -> Iterator[ttk.App]:
+    if sys.platform.startswith("linux") and not os.environ.get("DISPLAY"):
+        pytest.skip("No display available")
+    root = create_root(DEFAULT_THEME)
+    yield root
+    root.destroy()
 
 
 @pytest.fixture
-def main_window(filled_repository: VocabularyRepository, dialogs: Dialogs) -> Iterator[MainWindow]:
+def main_window(
+    root: ttk.App, filled_repository: VocabularyRepository, dialogs: Dialogs
+) -> Iterator[MainWindow]:
     config = Config(learning=LearningConfig(randomize_order=False, max_wrong_attempts=2))
-    window = _make_window(filled_repository, config)
+    window = MainWindow(root, config, filled_repository)
     yield window
-    window.root.destroy()
+    for child in root.winfo_children():
+        child.destroy()
+    root.unbind("<Return>")
 
 
 def test_learning_session(main_window: MainWindow, filled_repository: VocabularyRepository) -> None:
@@ -140,12 +159,39 @@ def test_statistics_and_welcome_windows(main_window: MainWindow) -> None:
     main_window.show_welcome()
 
 
-def test_unknown_theme_falls_back(
-    repository: VocabularyRepository, dialogs: Dialogs, caplog: pytest.LogCaptureFixture
-) -> None:
-    repository.add_vocabulary(Vocabulary.create("door", "Tür"))
-    window = _make_window(repository, Config(app=AppConfig(theme="does-not-exist")))
+def test_unknown_theme_falls_back(root: ttk.App, caplog: pytest.LogCaptureFixture) -> None:
+    apply_theme("does-not-exist")
+
+    assert "Unknown theme" in caplog.text
+    assert ttk.Style().theme_use() == DEFAULT_THEME
+
+
+def test_switch_theme(root: ttk.App) -> None:
     try:
-        assert "Unknown theme" in caplog.text
+        apply_theme("nord-light")
+        assert ttk.Style().theme_use() == "nord-light"
     finally:
-        window.root.destroy()
+        apply_theme(DEFAULT_THEME)
+
+
+def test_main_starts_and_closes_the_application(
+    root: ttk.App, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from vocabulary_trainer import __main__ as entry_point  # noqa: PLC0415
+
+    # The application must reuse the shared root, since ttkbootstrap allows only one.
+    monkeypatch.setattr("vocabulary_trainer.ui.main_window.create_root", lambda _theme: root)
+    monkeypatch.setattr(root, "destroy", root.quit)
+    monkeypatch.setenv("VOCABULARY_TRAINER_DATA_DIR", str(tmp_path))
+    monkeypatch.setattr(entry_point, "SMOKE_TEST_DURATION_MS", 100)
+
+    try:
+        assert entry_point.main(["--smoke-test", "--first-run"]) == 0
+    finally:
+        for child in root.winfo_children():
+            child.destroy()
+        root.unbind("<Return>")
+
+    log = (tmp_path / "vocabulary_trainer.log").read_text(encoding="utf-8")
+    assert "Exiting" in log
+    assert (tmp_path / "vocabulary.db").is_file()
