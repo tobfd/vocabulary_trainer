@@ -56,6 +56,15 @@ def test_accepts_respects_case_sensitivity() -> None:
     assert not vocabulary.accepts("london", case_sensitive=True)
 
 
+def test_accepts_canonically_equivalent_accents() -> None:
+    vocabulary = Vocabulary.create("café", "Kaffeehaus")
+
+    assert vocabulary.accepts("cafe\u0301", case_sensitive=True)
+    assert vocabulary.accepts("CAFE\u0301")
+    assert not vocabulary.accepts("CAFE\u0301", case_sensitive=True)
+    assert not vocabulary.accepts("cafe")
+
+
 def test_accepts_rejects_wrong_answer() -> None:
     assert not Vocabulary.create("door", "Tür").accepts("window")
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import StrEnum
@@ -26,7 +27,7 @@ def normalize_text(text: str) -> str:
 
 
 def _normalize_answer(text: str, *, case_sensitive: bool) -> str:
-    normalized = normalize_text(text)
+    normalized = unicodedata.normalize("NFC", normalize_text(text))
     return normalized if case_sensitive else normalized.casefold()
 
 
